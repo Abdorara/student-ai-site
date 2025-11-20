@@ -1,0 +1,46 @@
+// api/subscription.js
+import { firestore } from "firebase-admin";
+import { initFirebaseAdmin } from "./firebaseAdmin.js";
+
+initFirebaseAdmin(); // سيتم شرحه لاحقًا
+
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
+
+  const { uid, email } = req.body || {};
+  const urlUid = new URL(req.url, "http://x").searchParams.get("uid");
+
+  try {
+    const db = firestore();
+
+    if (req.method === "POST" && uid && email) {
+      // عند التسجيل: منح 30 يومًا تجريبيًا
+      const trialEnd = new Date();
+      trialEnd.setDate(trialEnd.getDate() + 30);
+
+      await db.collection("users").doc(uid).set({
+        email,
+        plan: "free",
+        freeTrialEnds: trialEnd.toISOString(),
+        createdAt: new Date().toISOString()
+      });
+
+      return res.status(200).json({ success: true });
+    }
+
+    if (req.method === "GET" && urlUid) {
+      const userDoc = await db.collection("users").doc(urlUid).get();
+      if (!userDoc.exists) {
+        return res.status(404).json({ error: "مستخدم غير موجود" });
+      }
+      return res.status(200).json(userDoc.data());
+    }
+
+    res.status(400).json({ error: "طلب غير صالح" });
+  } catch (e) {
+    res.status(500).json({ error: "خطأ داخلي" });
+  }
+}

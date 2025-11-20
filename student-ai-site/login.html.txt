@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تسجيل الدخول</title>
+  <style>
+    body { font-family: 'Tajawal', sans-serif; background:#f0f2f5; padding:2rem; }
+    .form { max-width:400px; margin:auto; background:white; padding:2rem; border-radius:12px; }
+    input { width:100%; padding:0.8rem; margin:0.5rem 0; border:1px solid #ddd; border-radius:6px; }
+    button { width:100%; background:#4361ee; color:white; padding:0.8rem; border:none; border-radius:6px; cursor:pointer; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="form">
+  <h2>تسجيل الدخول</h2>
+  <input type="email" id="email" placeholder="البريد الإلكتروني" />
+  <input type="password" id="password" placeholder="كلمة المرور" />
+  <button onclick="login()">تسجيل الدخول</button>
+  
+  <p style="text-align:center; margin-top:1rem;">
+    ليس لديك حساب؟ <a href="#" onclick="register()">سجّل الآن (مجاني)</a>
+  </p>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script>
+  // 🔑 ضع معلومات مشروعك من Firebase هنا لاحقًا
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT"
+  };
+  firebase.initializeApp(firebaseConfig);
+
+  async function login() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, password);
+      window.location.href = "dashboard.html";
+    } catch (e) {
+      alert("خطأ في البريد أو كلمة المرور");
+    }
+  }
+
+  async function register() {
+    const email = prompt("أدخل بريدك الجامعي:");
+    const password = "temp123"; // سيتم تغييرها لاحقًا
+    try {
+      const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      // تفعيل التجربة المجانية تلقائيًا
+      await fetch('/api/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: userCredential.user.uid, email })
+      });
+      alert("تم التسجيل! ابدأ تجربتك المجانية لمدة 30 يومًا.");
+      window.location.href = "dashboard.html";
+    } catch (e) {
+      alert("حدث خطأ: " + e.message);
+    }
+  }
+</script>
+
+</body>
+</html>

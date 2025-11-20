@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ذكاء طلابي — مساعدك الأكاديمي</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Tajawal', sans-serif; }
+    body { background:#f5f7ff; color:#333; line-height:1.6; }
+    header { background:#4361ee; color:white; padding:2rem; text-align:center; }
+    .container { max-width:800px; margin:2rem auto; padding:0 1.5rem; }
+    .btn { display:inline-block; background:#4361ee; color:white; padding:0.8rem 2rem; 
+           border-radius:8px; text-decoration:none; font-weight:bold; margin:1rem 0; }
+    .price { font-size:1.4rem; color:#e74c3c; font-weight:bold; margin:1rem 0; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <h1>🧠 ذكاء طلابي</h1>
+  <p>مساعد ذكي للبحوث، الحلول، والفهم — من طالب إلى طلاب!</p>
+</header>
+
+<div class="container">
+  <h2>✨ جربه مجانًا لمدة 30 يومًا!</h2>
+  <p>استخدم كل الميزات دون قيود لمدة شهر كامل.</p>
+  
+  <div class="price">الاشتراك بعد التجربة: 500 دينار جزائري شهريًا فقط</div>
+  
+  <a href="login.html" class="btn">ابدأ الآن مجانًا</a>
+  
+  <h3>طرق الدفع (بعد انتهاء التجربة):</h3>
+  <ul>
+    <li>حوالة بنكية</li>
+    <li>CIB</li>
+    <li>BaridiMob</li>
+    <li>مكاتب البريد الجزائري</li>
+  </ul>
+</div>
+
+</body>
+</html>

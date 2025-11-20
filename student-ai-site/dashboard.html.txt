@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>لوحة التحكم</title>
+  <style>
+    body { font-family: 'Tajawal', sans-serif; background:#f8f9fa; margin:0; }
+    header { background:#4361ee; color:white; padding:1rem; text-align:center; }
+    .container { max-width:800px; margin:1.5rem auto; padding:0 1.5rem; }
+    .status { background:#e8f4ff; padding:1rem; border-radius:8px; margin-bottom:1.5rem; }
+    textarea, button { width:100%; padding:0.8rem; margin:0.5rem 0; }
+    .output { background:#f0f7ff; padding:1rem; border-radius:6px; margin-top:1rem; white-space:pre-wrap; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <h2>لوحة التحكم - ذكاء طلابي</h2>
+</header>
+
+<div class="container">
+  <div class="status" id="status">جارٍ التحقق من اشتراكك...</div>
+
+  <textarea id="question" placeholder="اكتب سؤالك الأكاديمي هنا..."></textarea>
+  <button onclick="askAI()">اطرح سؤالك</button>
+  <div class="output" id="answer"></div>
+</div>
+
+<script>
+  let user = null;
+
+  // تحقق من حالة المستخدم
+  async function checkSubscription() {
+    const user = firebase.auth().currentUser;
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    const res = await fetch(`/api/subscription?uid=${user.uid}`);
+    const data = await res.json();
+
+    const statusEl = document.getElementById("status");
+    const now = new Date();
+
+    if (data.plan === "free" && new Date(data.freeTrialEnds) > now) {
+      const daysLeft = Math.ceil((new Date(data.freeTrialEnds) - now) / (1000 * 60 * 60 * 24));
+      statusEl.innerHTML = `✅ أنت في الفترة التجريبية. باقي ${daysLeft} يومًا.`;
+    } else if (data.plan === "premium") {
+      const daysLeft = Math.ceil((new Date(data.subscriptionEnds) - now) / (1000 * 60 * 60 * 24));
+      statusEl.innerHTML = `🌟 مشترك نشط! باقي ${daysLeft} يومًا.`;
+    } else {
+      statusEl.innerHTML = "❌ انتهى اشتراكك. يُرجى الدفع للاستمرار.";
+      document.querySelector("button").disabled = true;
+    }
+  }
+
+  async function askAI() {
+    const q = document.getElementById("question").value;
+    const ansEl = document.getElementById("answer");
+    ansEl.textContent = "جارٍ التفكير... ⏳";
+
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q })
+    });
+
+    const data = await res.json();
+    ansEl.textContent = data.answer || data.error || "فشل الاتصال.";
+  }
+
+  // تهيئة Firebase
+  const firebaseConfig = { /* نفس الإعدادات */ };
+  firebase.initializeApp(firebaseConfig);
+  firebase.auth().onAuthStateChanged(() => checkSubscription());
+</script>
+
+</body>
+</html>
